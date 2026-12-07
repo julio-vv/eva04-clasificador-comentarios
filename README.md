@@ -19,44 +19,55 @@ Según las mediciones realizadas en Google Colab (CPU Intel Xeon @ 2.20 GHz, 12.
 - `test_servicio.py`: Pruebas automáticas con `pytest` (salud, formato, entradas inválidas, vectorizado, accuracy mínima `>= 0.98`, latencia p95 `<= 20 ms` y tamaño `<= 216.61 KB`).
 - `.github/workflows/ci.yml`: Pipeline de GitHub Actions que ejecuta `pytest -v` en cada `push` y `pull_request`.
 
-## Ejecución local del servicio
+## Ejecución local del servicio (Windows / Linux / macOS)
 
-Requiere Python 3.10–3.13:
+Requiere **Python 3.10–3.13**:
 
-```bash
-python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# Linux/macOS:
+```powershell
+# Windows PowerShell (usando Python 3.12):
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# En Linux/macOS:
+# python3 -m venv .venv
 # source .venv/bin/activate
 
 pip install -r requirements.txt
 uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
-### Probar endpoints
+Con el servidor levantado también puedes probar de forma interactiva en `http://localhost:8000/docs`.
+
+### Probar endpoints desde Windows PowerShell
+
+*(En PowerShell usa `curl.exe` en lugar de `curl`, ya que `curl` es alias de `Invoke-WebRequest`.)*
 
 **Healthcheck:**
-```bash
-curl http://localhost:8000/salud
+```powershell
+curl.exe http://localhost:8000/salud
 ```
 
 **Clasificar comentarios (5 ejemplos propios de la Evaluación 3):**
-```bash
-curl -X POST http://localhost:8000/clasificar -H "Content-Type: application/json" -d "{\"texto\": \"el producto no fue malo, fue excelente, una maravilla\"}"
-curl -X POST http://localhost:8000/clasificar -H "Content-Type: application/json" -d "{\"texto\": \"súper bonito el diseño, pero se quemó al enchufarlo, plata botada\"}"
-curl -X POST http://localhost:8000/clasificar -H "Content-Type: application/json" -d "{\"texto\": \"hace la pega, me sirve para salir del paso pero los materiales son plásticos\"}"
-curl -X POST http://localhost:8000/clasificar -H "Content-Type: application/json" -d "{\"texto\": \"la mejor inversión, llegó al día siguiente e instalarlo fue facilísimo\"}"
-curl -X POST http://localhost:8000/clasificar -H "Content-Type: application/json" -d "{\"texto\": \"terrible penca el servicio, venía roto y soporte técnico nunca contestó\"}"
+```powershell
+curl.exe -X POST http://localhost:8000/clasificar -H "Content-Type: application/json" -d "{\"texto\": \"el producto no fue malo, fue excelente, una maravilla\"}"
+curl.exe -X POST http://localhost:8000/clasificar -H "Content-Type: application/json" -d "{\"texto\": \"súper bonito el diseño, pero se quemó al enchufarlo, plata botada\"}"
+curl.exe -X POST http://localhost:8000/clasificar -H "Content-Type: application/json" -d "{\"texto\": \"hace la pega, me sirve para salir del paso pero los materiales son plásticos\"}"
+curl.exe -X POST http://localhost:8000/clasificar -H "Content-Type: application/json" -d "{\"texto\": \"la mejor inversión, llegó al día siguiente e instalarlo fue facilísimo\"}"
+curl.exe -X POST http://localhost:8000/clasificar -H "Content-Type: application/json" -d "{\"texto\": \"terrible penca el servicio, venía roto y soporte técnico nunca contestó\"}"
+```
+
+**Probar rechazo de entrada inválida (HTTP 422):**
+```powershell
+curl.exe -i -X POST http://localhost:8000/clasificar -H "Content-Type: application/json" -d "{\"texto\": \"\"}"
 ```
 
 ### Ejecutar pruebas
 
-```bash
+```powershell
 pytest -v
 ```
 
 ### Evidenciar detección de regresión en CI
 
-1. Haz `push` con `modelo_dr.tflite` válido → GitHub Actions pasa en verde.
-2. Para provocar una ejecución fallida controlada y reproducible: cambia temporalmente `ACC_MIN` en `test_servicio.py` a `1.01`, haz `push` y captura la evidencia del fallo en GitHub Actions. Luego restaura `ACC_MIN = 0.98` y haz otro `push` para dejar el repositorio con el umbral correcto.
+1. Haz `push` con `modelo_dr.tflite` y umbrales válidos → GitHub Actions pasa en verde.
+2. Para provocar una ejecución fallida controlada y reproducible: baja temporalmente un umbral (por ejemplo `TAM_MAX_KB = 100.0` en `test_servicio.py`) o reemplaza el modelo por una versión degradada, haz `push` y captura la evidencia del fallo en GitHub Actions. Luego revierte el cambio (`git revert`) y haz `push` para dejar el repositorio en verde.
