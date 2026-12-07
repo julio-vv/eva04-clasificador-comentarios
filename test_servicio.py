@@ -15,7 +15,7 @@ cliente = TestClient(app)
 # - Recursos: <= 50 % del tamaño de TFLite float32 (433.22 KB) -> <= 216.61 KB
 ACC_MIN = 0.98
 LAT_P95_MAX_MS = 20.0
-TAM_MAX_KB = 216.61
+TAM_MAX_KB = 100.0  # Umbral bajado temporalmente para provocar fallo en CI
 
 if os.path.exists('casos_ci.json'):
     with open('casos_ci.json', encoding='utf-8') as f:
