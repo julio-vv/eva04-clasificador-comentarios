@@ -1,6 +1,6 @@
 # Evaluación 4 — Clasificador de comentarios en producción
 
-Servicio de inferencia para clasificar reseñas de clientes en `bueno`, `malo` o `neutro`, optimizado a partir del modelo LSTM entrenado en la Evaluación 3 (`eva03/modelo_resenas.keras`).
+Servicio de inferencia para clasificar reseñas de clientes en `bueno`, `malo` o `neutro`, optimizado a partir del modelo LSTM entrenado en la Evaluación 3.
 
 ## Variante elegida: TFLite cuantificado (`dynamic range` — `modelo_dr.tflite`)
 
@@ -21,34 +21,42 @@ Según las mediciones realizadas en Google Colab (CPU Intel Xeon @ 2.20 GHz, 12.
 
 ## Ejecución local del servicio (Windows / Linux / macOS)
 
-Requiere **Python 3.10–3.13**:
+Requiere **Python 3.10–3.13**. En Windows, los siguientes comandos están pensados para **Símbolo del sistema (CMD, `cmd.exe`)**. Abre CMD en la carpeta del proyecto y ejecuta:
 
-```powershell
-# Windows PowerShell (usando Python 3.12):
+```bat
+REM Crear el entorno virtual con Python 3.12
 py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
 
-# En Linux/macOS:
-# python3 -m venv .venv
-# source .venv/bin/activate
+REM Activarlo en CMD
+.venv\Scripts\activate.bat
 
+REM Instalar dependencias y levantar el servicio
 pip install -r requirements.txt
 uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
-Con el servidor levantado también puedes probar de forma interactiva en `http://localhost:8000/docs`.
+En Linux/macOS, desde una terminal:
 
-### Probar endpoints desde Windows PowerShell
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app:app --host 0.0.0.0 --port 8000
+```
 
-*(En PowerShell usa `curl.exe` en lugar de `curl`, ya que `curl` es alias de `Invoke-WebRequest`.)*
+Deja abierta esa ventana mientras el servidor está activo. En otra ventana de CMD puedes probar los endpoints con los comandos siguientes o de forma interactiva en `http://localhost:8000/docs`.
+
+### Probar endpoints desde Windows CMD
+
+Ejecuta estos ejemplos en **CMD (`cmd.exe`)**. Se usa `curl.exe` explícitamente y las comillas del JSON están escapadas para CMD.
 
 **Healthcheck:**
-```powershell
+```bat
 curl.exe http://localhost:8000/salud
 ```
 
 **Clasificar comentarios (5 ejemplos propios de la Evaluación 3):**
-```powershell
+```bat
 curl.exe -X POST http://localhost:8000/clasificar -H "Content-Type: application/json" -d "{\"texto\": \"el producto no fue malo, fue excelente, una maravilla\"}"
 curl.exe -X POST http://localhost:8000/clasificar -H "Content-Type: application/json" -d "{\"texto\": \"súper bonito el diseño, pero se quemó al enchufarlo, plata botada\"}"
 curl.exe -X POST http://localhost:8000/clasificar -H "Content-Type: application/json" -d "{\"texto\": \"hace la pega, me sirve para salir del paso pero los materiales son plásticos\"}"
@@ -57,13 +65,15 @@ curl.exe -X POST http://localhost:8000/clasificar -H "Content-Type: application/
 ```
 
 **Probar rechazo de entrada inválida (HTTP 422):**
-```powershell
+```bat
 curl.exe -i -X POST http://localhost:8000/clasificar -H "Content-Type: application/json" -d "{\"texto\": \"\"}"
 ```
 
 ### Ejecutar pruebas
 
-```powershell
+Con el entorno virtual activado:
+
+```bat
 pytest -v
 ```
 
